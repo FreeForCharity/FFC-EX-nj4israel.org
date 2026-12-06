@@ -77,3 +77,15 @@ test('the not-found page uses the site design', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await expect(page.locator('#ffc-standard-footer')).toBeAttached()
 })
+
+test('Google Tag Manager loads only after the visitor accepts cookies', async ({ page }) => {
+  const gtm: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('googletagmanager.com')) gtm.push(r.url())
+  })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  expect(gtm).toEqual([])
+  await page.locator('[data-ffc-consent="accept"]').click()
+  await expect.poll(() => gtm.some((u) => u.includes('id=GTM-K94LFHND'))).toBe(true)
+})
