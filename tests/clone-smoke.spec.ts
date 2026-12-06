@@ -1,0 +1,91 @@
+import { test, expect } from '@playwright/test'
+
+/**
+ * Smoke tests for the static copy of the live nj4israel.org WordPress site.
+ *
+ * The template's own E2E specs assert the template's sections and were parked
+ * when the site was replaced by a faithful clone. These check the things that
+ * matter for this copy instead: key pages render their real content, the
+ * English and Russian sections exist, the FFC attribution footer is present,
+ * the Divi entrance-animated content is visible, and the contact pages use an
+ * email link rather than a form that cannot submit on GitHub Pages.
+ */
+
+const pages = [
+  '/',
+  '/our-history/',
+  '/financial-reports/',
+  '/donate/',
+  '/contact/',
+  '/events/',
+  '/ru/',
+  '/ru-contact/',
+]
+
+for (const path of pages) {
+  test(`${path} returns 200 and carries the FFC footer`, async ({ page }) => {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByText('Supported by', { exact: false }).first()).toBeAttached()
+    await expect(page.locator('a[href="https://freeforcharity.org"]').first()).toBeAttached()
+  })
+}
+
+test('home page shows its real content, including the animated left column', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByText('How We Started').first()).toBeVisible()
+  await expect(page.getByText('Our Mission').first()).toBeVisible()
+})
+
+test('contact pages offer an email link instead of a form', async ({ page }) => {
+  for (const path of ['/contact/', '/ru-contact/']) {
+    await page.goto(path)
+    await expect(page.locator('form.et_pb_contact_form')).toHaveCount(0)
+    await expect(page.locator('a[href="mailto:info@nj4israel.org"]').first()).toBeVisible()
+  }
+})
+
+test('no request goes back to the old WordPress host', async ({ page }) => {
+  const legacy: string[] = []
+  page.on('request', (r) => {
+    const host = new URL(r.url()).hostname
+    if (host === 'nj4israel.org' || host === 'www.nj4israel.org') legacy.push(r.url())
+  })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  expect(legacy).toEqual([])
+})
+
+test('policy pages use the site header and footer, and the footer links to all three', async ({
+  page,
+}) => {
+  for (const path of ['/privacy-policy/', '/terms-of-service/', '/cookie-policy/']) {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByText('Get in Touch. Get Involved.').first()).toBeAttached()
+    const footer = page.locator('#ffc-standard-footer')
+    await expect(footer.getByText('Supported by', { exact: false })).toBeAttached()
+    for (const link of ['/privacy-policy/', '/terms-of-service/', '/cookie-policy/']) {
+      await expect(footer.locator(`a[href="${link}"]`)).toHaveCount(1)
+    }
+  }
+})
+
+test('the not-found page uses the site design', async ({ page }) => {
+  const response = await page.goto('/no-such-page-here/')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect(page.locator('#ffc-standard-footer')).toBeAttached()
+})
+
+test('Google Tag Manager loads only after the visitor accepts cookies', async ({ page }) => {
+  const gtm: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('googletagmanager.com')) gtm.push(r.url())
+  })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  expect(gtm).toEqual([])
+  await page.locator('[data-ffc-consent="accept"]').click()
+  await expect.poll(() => gtm.some((u) => u.includes('id=GTM-K94LFHND'))).toBe(true)
+})
