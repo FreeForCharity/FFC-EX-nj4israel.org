@@ -55,3 +55,25 @@ test('no request goes back to the old WordPress host', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   expect(legacy).toEqual([])
 })
+
+test('policy pages use the site header and footer, and the footer links to all three', async ({
+  page,
+}) => {
+  for (const path of ['/privacy-policy/', '/terms-of-service/', '/cookie-policy/']) {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(200)
+    await expect(page.getByText('Get in Touch. Get Involved.').first()).toBeAttached()
+    const footer = page.locator('#ffc-standard-footer')
+    await expect(footer.getByText('Supported by', { exact: false })).toBeAttached()
+    for (const link of ['/privacy-policy/', '/terms-of-service/', '/cookie-policy/']) {
+      await expect(footer.locator(`a[href="${link}"]`)).toHaveCount(1)
+    }
+  }
+})
+
+test('the not-found page uses the site design', async ({ page }) => {
+  const response = await page.goto('/no-such-page-here/')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect(page.locator('#ffc-standard-footer')).toBeAttached()
+})
