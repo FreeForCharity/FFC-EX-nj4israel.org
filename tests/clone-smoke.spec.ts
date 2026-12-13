@@ -100,3 +100,32 @@ test('every page footer links to this repository for site managers', async ({ pa
     )
   }
 })
+
+test('the phone menu opens and lists the site pages', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  const page = await context.newPage()
+  for (const path of ['/', '/ru/', '/contact/']) {
+    await page.goto(path)
+    await page.locator('.mobile_menu_bar').first().tap()
+    await expect(page.locator('.et_mobile_menu a', { hasText: /\S/ }).first()).toBeVisible()
+    expect(await page.locator('.et_mobile_menu a:visible').count()).toBeGreaterThan(5)
+  }
+  await context.close()
+})
+
+test('no page calls WordPress admin-ajax, and every email link is a mailto', async ({ page }) => {
+  const ajax: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('admin-ajax')) ajax.push(r.url())
+  })
+  for (const path of ['/', '/donate/', '/contact/', '/ru-donate/']) {
+    await page.goto(path)
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('a[href*="cdn-cgi/l/email-protection"]')).toHaveCount(0)
+  }
+  expect(ajax).toEqual([])
+})
