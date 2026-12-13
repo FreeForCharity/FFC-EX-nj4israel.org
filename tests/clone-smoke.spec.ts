@@ -93,11 +93,10 @@ test('Google Tag Manager loads only after the visitor accepts cookies', async ({
 test('every page footer links to this repository for site managers', async ({ page }) => {
   for (const path of ['/', '/ru/', '/contact/', '/privacy-policy/']) {
     await page.goto(path)
-    const link = page.locator('#ffc-standard-footer a', { hasText: 'Manage this site' })
-    await expect(link).toHaveAttribute(
-      'href',
-      'https://github.com/FreeForCharity/FFC-EX-nj4israel.org#manage-this-site'
+    const link = page.locator(
+      '#ffc-standard-footer a[href="https://github.com/FreeForCharity/FFC-EX-nj4israel.org#manage-this-site"]'
     )
+    await expect(link).toHaveText(path === '/ru/' ? 'Управление сайтом' : 'Manage this site')
   }
 })
 
@@ -152,4 +151,29 @@ test('page heads point at the real site, not dead WordPress endpoints', async ({
       page.locator('link[href*="xmlrpc"], link[href*="wp-json"], link[rel="shortlink"]')
     ).toHaveCount(0)
   }
+})
+
+test('site search finds pages on a static host', async ({ page }) => {
+  await page.goto('/events/')
+  await page.locator('form[role="search"] input[name="s"]').first().fill('financial reports')
+  await page.locator('form[role="search"] button[type="submit"]').first().click()
+  await expect(page).toHaveURL(/\/search\/\?s=financial/)
+  await expect(page.locator('#ffc-results a[href="/financial-reports/"]')).toBeVisible()
+})
+
+test('Russian pages show the footer strip and cookie notice in Russian', async ({ page }) => {
+  await page.goto('/ru/')
+  await expect(page.locator('#ffc-standard-footer')).toContainText('Политика конфиденциальности')
+  await expect(page.locator('#ffc-standard-footer')).toContainText('Supported by')
+  await expect(page.locator('#ffc-cookie-notice button[data-ffc-consent="accept"]')).toHaveText(
+    'Принять'
+  )
+})
+
+test('phone visitors can zoom', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    'content',
+    'width=device-width, initial-scale=1.0'
+  )
 })
