@@ -79,7 +79,9 @@ export const routes: readonly SitemapEntry[] = discoverExportedPages()
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   return routes.map((entry) => ({
-    url: siteUrl(entry.path),
+    // trailingSlash: true serves every page at /path/, which is also the
+    // canonical URL each page declares, so list that form, not a redirect.
+    url: siteUrl(entry.path === '/' ? '/' : `${entry.path}/`),
     lastModified: now,
     changeFrequency: entry.changeFrequency,
     priority: entry.priority,

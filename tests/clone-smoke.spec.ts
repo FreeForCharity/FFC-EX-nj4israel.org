@@ -129,3 +129,27 @@ test('no page calls WordPress admin-ajax, and every email link is a mailto', asy
   }
   expect(ajax).toEqual([])
 })
+
+test('old WordPress shortlinks land on the right page', async ({ page }) => {
+  await page.goto('/?page_id=97')
+  await expect(page).toHaveURL(/\/contact\/$/)
+  await page.goto('/?p=205')
+  await expect(page).toHaveURL(/\/donate\/$/)
+})
+
+test('page heads point at the real site, not dead WordPress endpoints', async ({ page }) => {
+  for (const [path, lang] of [
+    ['/contact/', 'en-US'],
+    ['/ru-contact/', 'ru-RU'],
+  ]) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `https://nj4israel.org${path}`
+    )
+    await expect(
+      page.locator('link[href*="xmlrpc"], link[href*="wp-json"], link[rel="shortlink"]')
+    ).toHaveCount(0)
+  }
+})
