@@ -89,3 +89,14 @@ test('Google Tag Manager loads only after the visitor accepts cookies', async ({
   await page.locator('[data-ffc-consent="accept"]').click()
   await expect.poll(() => gtm.some((u) => u.includes('id=GTM-K94LFHND'))).toBe(true)
 })
+
+test('every page footer links to this repository for site managers', async ({ page }) => {
+  for (const path of ['/', '/ru/', '/contact/', '/privacy-policy/']) {
+    await page.goto(path)
+    const link = page.locator('#ffc-standard-footer a', { hasText: 'Manage this site' })
+    await expect(link).toHaveAttribute(
+      'href',
+      'https://github.com/FreeForCharity/FFC-EX-nj4israel.org#manage-this-site'
+    )
+  }
+})
