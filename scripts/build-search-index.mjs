@@ -4,7 +4,22 @@ import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const OUT = join(process.cwd(), 'out')
-const SKIP = /^(_|\.|search$|404$|fonts\.|wp-content|_next)/
+const SKIP = /^(_|\.|search$|404$|category$|fonts\.|wp-content|_next)/
+// What a page's empty post list says; the page itself must stay findable.
+const EMPTY_LIST = /No Results Found The page you requested could not be found\.[^.]*\./g
+
+// The live WordPress search lists pages newest first; pages added on the copy
+// (not in this list) come last.
+const LIVE_ORDER = [
+  ['Oct 29, 2023', 'ru-donate ru-volunteer ru-financial-reports ru-media-coverage ru-our-partners'],
+  ['Oct 29, 2023', 'ru-leadership ru-our-history ru-operating-principles'],
+  ['Oct 26, 2023', 'our-partners'],
+  ['Oct 25, 2023', 'ru ru-contact media-coverage volunteer leadership financial-reports'],
+  ['Oct 25, 2023', 'operating-principles . our-history events donate'],
+  ['Oct 24, 2023', 'contact'],
+].flatMap(([date, slugs]) =>
+  slugs.split(' ').map((slug) => ({ date, url: slug === '.' ? '/' : `/${slug}/` }))
+)
 
 const decode = (s) =>
   s
@@ -39,14 +54,19 @@ function walk(dir, url) {
       const title = decode(
         (html.match(/<title>([^<]*)<\/title>/) || [, ''])[1].split(' | ')[0]
       ).trim()
-      const text = pageText(html)
-      if (!title || !text || /No Results Found/.test(text)) continue
+      const text = pageText(html).replace(EMPTY_LIST, '').trim()
+      if (!title) continue
       const lang = (html.match(/<html lang="([^"]+)"/) || [, 'en-US'])[1]
       pages.push({ url, title, lang, text })
     }
   }
 }
 walk(OUT, '/')
-pages.sort((a, b) => a.url.localeCompare(b.url))
+const rank = (page) => {
+  const i = LIVE_ORDER.findIndex((live) => live.url === page.url)
+  return i < 0 ? LIVE_ORDER.length : i
+}
+pages.sort((a, b) => rank(a) - rank(b) || a.url.localeCompare(b.url))
+for (const page of pages) page.date = LIVE_ORDER.find((live) => live.url === page.url)?.date
 writeFileSync(join(OUT, 'search-index.json'), JSON.stringify(pages))
 console.log(`search-index.json: ${pages.length} pages`)

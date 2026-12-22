@@ -190,6 +190,36 @@ test('site search finds pages on a static host', async ({ page }) => {
   await expect(page.locator('#ffc-results a[href="/financial-reports/"]')).toBeVisible()
 })
 
+test('search lists results the way the live site does', async ({ page }) => {
+  const titles = page.locator('#ffc-results .entry-title a')
+  await page.goto('/search/?s=')
+  await expect(titles).toHaveCount(5)
+  await expect(titles.first()).toHaveText('Сделать пожертвование')
+  await page.getByRole('link', { name: 'Older Entries' }).click()
+  await expect(titles.first()).toHaveText('Руководство организации')
+  await page.goto('/search/?s=%22our+history%22')
+  await expect(titles.first()).toHaveText('Our History')
+  await page.goto('/search/?s=zzqq')
+  await expect(page.locator('#ffc-results h1')).toHaveText('No Results Found')
+  await page.goto('/?s=donate')
+  await expect(page).toHaveURL(/\/search\/\?s=donate/)
+  await expect(titles.first()).toHaveText('Donate')
+})
+
+test('capital-letter and shortened addresses reach the page, as on WordPress', async ({ page }) => {
+  for (const [from, to] of [
+    ['/VOLUNTEER/', '/volunteer/'],
+    ['/leader/', '/leadership/'],
+    ['/financial', '/financial-reports/'],
+    ['/home/', '/'],
+  ]) {
+    await page.goto(from)
+    await expect(page).toHaveURL((url) => url.pathname === to)
+  }
+  await page.goto('/partners/')
+  await expect(page.locator('h1')).toHaveText('Page not found')
+})
+
 test('Russian pages show the footer strip and cookie notice in Russian', async ({ page }) => {
   await page.goto('/ru/')
   await expect(page.locator('#ffc-standard-footer')).toContainText('Политика конфиденциальности')
