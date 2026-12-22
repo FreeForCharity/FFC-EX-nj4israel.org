@@ -199,6 +199,7 @@ test('search lists results the way the live site does', async ({ page }) => {
   await expect(titles.first()).toHaveText('Руководство организации')
   await page.goto('/search/?s=%22our+history%22')
   await expect(titles.first()).toHaveText('Our History')
+  await expect(titles).toHaveCount(2)
   await page.goto('/search/?s=zzqq')
   await expect(page.locator('#ffc-results h1')).toHaveText('No Results Found')
   await page.goto('/?s=donate')
