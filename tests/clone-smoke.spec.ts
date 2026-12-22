@@ -78,6 +78,30 @@ test('the not-found page uses the site design', async ({ page }) => {
   await expect(page.locator('#ffc-standard-footer')).toBeAttached()
 })
 
+test('the not-found page keeps its styles and images at any depth', async ({ page }) => {
+  const missing: string[] = []
+  page.on('response', (r) => {
+    if (r.status() >= 400 && !r.url().endsWith('/old/deep/link/')) missing.push(r.url())
+  })
+  await page.goto('/old/deep/link/')
+  await page.waitForLoadState('networkidle')
+  expect(missing).toEqual([])
+})
+
+test('the Contact menu item opens the contact page from every added page', async ({ page }) => {
+  for (const path of [
+    '/privacy-policy/',
+    '/terms-of-service/',
+    '/cookie-policy/',
+    '/search/',
+    '/no-such-page-here/',
+  ]) {
+    await page.goto(path)
+    const contact = page.locator('header li.menu-item-776 a').first()
+    await expect(contact).toHaveAttribute('href', '/contact/')
+  }
+})
+
 test('Google Tag Manager loads only after the visitor accepts cookies', async ({ page }) => {
   const gtm: string[] = []
   page.on('request', (r) => {
