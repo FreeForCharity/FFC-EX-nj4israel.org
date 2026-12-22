@@ -6,7 +6,7 @@
   "scripts": {
     "audit:high": "pnpm audit --prod --audit-level high",
     "dev": "next dev --turbopack",
-    "build": "next build && cp public/404.html out/404.html && rm -rf out/404 out/_not-found && node scripts/build-search-index.mjs",
+    "build": "next build && cp public/404.html out/404.html && rm -rf out/404 out/_not-found && node scripts/build-search-index.mjs && node scripts/apply-base-path.mjs",
     "preview": "pnpm exec serve out -l 3000",
     "lint": "eslint",
     "format": "prettier --write .",
