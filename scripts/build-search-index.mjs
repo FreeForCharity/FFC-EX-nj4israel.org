@@ -34,6 +34,9 @@ const decode = (s) =>
     .replace(/&gt;/g, '>')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
 
+// Tags that sit inside a word or sentence, so removing them adds no space.
+const INLINE_TAG = /^\/?(a|b|em|i|span|strong)\b/
+
 function pageText(html) {
   const art = html.match(/<article\b[\s\S]*?<\/article>/)
   // No article means the page only holds an empty post list: nothing but its
@@ -42,8 +45,7 @@ function pageText(html) {
   return decode(
     art[0]
       .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, ' ')
-      .replace(/<\/?(a|b|em|i|span|strong)\b[^>]*>/g, '')
-      .replace(/<[^>]+>/g, ' ')
+      .replace(/<([^>]+)>/g, (_, tag) => (INLINE_TAG.test(tag) ? '' : ' '))
   )
     .replace(/\s+/g, ' ')
     .trim()
