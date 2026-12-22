@@ -27,7 +27,7 @@ for (const path of pages) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByText('Supported by', { exact: false }).first()).toBeAttached()
-    await expect(page.locator('a[href="https://freeforcharity.org"]').first()).toBeAttached()
+    await expect(page.locator('a[href="https://freeforcharity.org/"]').first()).toBeAttached()
   })
 }
 
