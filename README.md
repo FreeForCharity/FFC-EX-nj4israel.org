@@ -7,9 +7,9 @@ supported by [Free For Charity](https://freeforcharity.org) (FFC).
 - **Live site:** <https://nj4israel.org>
 - **This repository:** <https://github.com/FreeForCharity/FFC-EX-nj4israel.org>
 
-## Manage this site
+## How to edit this site
 
-The "Manage this site" link in the website footer points here. Anyone on the charity's team who
+The "How to edit this site" link in the website footer points here. Anyone on the charity's team who
 wants to change the website starts with this section.
 
 ### Site owners: the charity's staff and board
@@ -62,7 +62,7 @@ December 2026 when the site moved off paid hosting.
 - `public/privacy-policy/`, `public/terms-of-service/` and `public/cookie-policy/` are the
   policy pages. `public/404.html` is the "page not found" page.
 - The strip at the bottom of every page holds the FFC footer: policy links, "Supported by Free
-  For Charity", Cookie settings and the "Manage this site" link. Next to it is the cookie notice.
+  For Charity", Cookie settings and the "How to edit this site" link. Next to it is the cookie notice.
   Google Analytics (Tag Manager `GTM-K94LFHND`) loads only after a visitor clicks Accept.
 - `pnpm run build` produces `out/`, which GitHub Pages serves. Every push to `main` deploys.
 
