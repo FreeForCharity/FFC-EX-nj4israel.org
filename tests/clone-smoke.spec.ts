@@ -27,7 +27,7 @@ for (const path of pages) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByText('Supported by', { exact: false }).first()).toBeAttached()
-    await expect(page.locator('a[href="https://freeforcharity.org"]').first()).toBeAttached()
+    await expect(page.locator('a[href="https://freeforcharity.org/"]').first()).toBeAttached()
   })
 }
 
@@ -114,13 +114,20 @@ test('Google Tag Manager loads only after the visitor accepts cookies', async ({
   await expect.poll(() => gtm.some((u) => u.includes('id=GTM-K94LFHND'))).toBe(true)
 })
 
-test('every page footer links to this repository for site managers', async ({ page }) => {
-  for (const path of ['/', '/ru/', '/contact/', '/privacy-policy/']) {
+test('every page footer links to Free For Charity and the editing instructions', async ({
+  page,
+}) => {
+  for (const path of ['/', '/ru/', '/contact/', '/privacy-policy/', '/404.html']) {
     await page.goto(path)
     const link = page.locator(
-      '#ffc-standard-footer a[href="https://github.com/FreeForCharity/FFC-EX-nj4israel.org#manage-this-site"]'
+      '#ffc-standard-footer a[href="https://github.com/FreeForCharity/FFC-EX-nj4israel.org#how-to-edit-this-site"]'
     )
-    await expect(link).toHaveText(path === '/ru/' ? 'Управление сайтом' : 'Manage this site')
+    await expect(link).toHaveText(
+      path === '/ru/' ? 'Как изменить этот сайт' : 'How to edit this site'
+    )
+    await expect(
+      page.locator('#ffc-standard-footer a[href="https://freeforcharity.org/"]')
+    ).toHaveText('Free For Charity')
   }
 })
 
