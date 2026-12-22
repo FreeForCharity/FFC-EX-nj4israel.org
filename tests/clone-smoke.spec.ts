@@ -201,3 +201,11 @@ test('phone visitors can zoom', async ({ page }) => {
     'width=device-width, initial-scale=1.0'
   )
 })
+
+test('the Venmo name on the donate pages is plain text, not an email link', async ({ page }) => {
+  for (const path of ['/donate/', '/ru-donate/']) {
+    await page.goto(path)
+    await expect(page.getByText('njsi2013@gmail.com')).toHaveCount(1)
+    await expect(page.locator('a[href^="mailto:njsi2013"]')).toHaveCount(0)
+  }
+})
