@@ -63,7 +63,7 @@ test('policy pages use the site header and footer, and the footer links to all t
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByText('Get in Touch. Get Involved.').first()).toBeAttached()
-    const footer = page.locator('#ffc-standard-footer')
+    const footer = page.locator('footer #ffc-standard-footer')
     await expect(footer.getByText('Supported by', { exact: false })).toBeAttached()
     for (const link of ['/privacy-policy/', '/terms-of-service/', '/cookie-policy/']) {
       await expect(footer.locator(`a[href="${link}"]`)).toHaveCount(1)
@@ -76,6 +76,30 @@ test('the not-found page uses the site design', async ({ page }) => {
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await expect(page.locator('#ffc-standard-footer')).toBeAttached()
+})
+
+test('the not-found page keeps its styles and images at any depth', async ({ page }) => {
+  const missing: string[] = []
+  page.on('response', (r) => {
+    if (r.status() >= 400 && !r.url().endsWith('/old/deep/link/')) missing.push(r.url())
+  })
+  await page.goto('/old/deep/link/')
+  await page.waitForLoadState('networkidle')
+  expect(missing).toEqual([])
+})
+
+test('the Contact menu item opens the contact page from every added page', async ({ page }) => {
+  for (const path of [
+    '/privacy-policy/',
+    '/terms-of-service/',
+    '/cookie-policy/',
+    '/search/',
+    '/no-such-page-here/',
+  ]) {
+    await page.goto(path)
+    const contact = page.locator('header li.menu-item-776 a').first()
+    await expect(contact).toHaveAttribute('href', '/contact/')
+  }
 })
 
 test('Google Tag Manager loads only after the visitor accepts cookies', async ({ page }) => {
@@ -176,4 +200,12 @@ test('phone visitors can zoom', async ({ page }) => {
     'content',
     'width=device-width, initial-scale=1.0'
   )
+})
+
+test('the Venmo name on the donate pages is plain text, not an email link', async ({ page }) => {
+  for (const path of ['/donate/', '/ru-donate/']) {
+    await page.goto(path)
+    await expect(page.getByText('njsi2013@gmail.com')).toHaveCount(1)
+    await expect(page.locator('a[href^="mailto:njsi2013"]')).toHaveCount(0)
+  }
 })
