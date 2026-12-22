@@ -27,7 +27,8 @@ const decode = (s) =>
     .replace(/&amp;/g, '&')
     .replace(/&quot;|&#8220;|&#8221;/g, '"')
     .replace(/&#8217;|&#8216;|&#039;|&#39;/g, "'")
-    .replace(/&#8211;|&#8212;/g, '-')
+    .replace(/&#8211;/g, '–')
+    .replace(/&#8212;/g, '—')
     .replace(/&raquo;|&laquo;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -35,9 +36,14 @@ const decode = (s) =>
 
 function pageText(html) {
   const art = html.match(/<article\b[\s\S]*?<\/article>/)
-  const body = art ? art[0] : html
+  // No article means the page only holds an empty post list: nothing but its
+  // title is worth finding, and the rest is menu and footer.
+  if (!art) return ''
   return decode(
-    body.replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
+    art[0]
+      .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/g, ' ')
+      .replace(/<\/?(a|b|em|i|span|strong)\b[^>]*>/g, '')
+      .replace(/<[^>]+>/g, ' ')
   )
     .replace(/\s+/g, ' ')
     .trim()
