@@ -23,7 +23,7 @@ export function addBasePath(text, base, names) {
       // JSON inside scripts: "\/wp-content\/..."
       .replace(
         new RegExp(`(["'])\\\\/(?=(?:${known})(?:\\\\/|["'?#]))`, 'g'),
-        `$1${base.replace(/\//g, '\\/')}\\/`
+        `$1${base.split('/').join('\\/')}\\/`
       )
       // links to the home page itself
       .replace(/(\s(?:href|action)=["'])\/(?=["'?#])/g, `$1${base}/`)
