@@ -63,7 +63,7 @@ test('policy pages use the site header and footer, and the footer links to all t
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
     await expect(page.getByText('Get in Touch. Get Involved.').first()).toBeAttached()
-    const footer = page.locator('#ffc-standard-footer')
+    const footer = page.locator('footer #ffc-standard-footer')
     await expect(footer.getByText('Supported by', { exact: false })).toBeAttached()
     for (const link of ['/privacy-policy/', '/terms-of-service/', '/cookie-policy/']) {
       await expect(footer.locator(`a[href="${link}"]`)).toHaveCount(1)
