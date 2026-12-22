@@ -122,9 +122,7 @@ test('every page footer links to Free For Charity and the editing instructions',
     const link = page.locator(
       '#ffc-standard-footer a[href="https://github.com/FreeForCharity/FFC-EX-nj4israel.org#how-to-edit-this-site"]'
     )
-    await expect(link).toHaveText(
-      path === '/ru/' ? 'Как изменить этот сайт' : 'How to edit this site'
-    )
+    await expect(link).toHaveText(path === '/ru/' ? 'Управление сайтом' : 'Manage this site')
     await expect(
       page.locator('#ffc-standard-footer a[href="https://freeforcharity.org/"]')
     ).toHaveText('Free For Charity')
